@@ -66,6 +66,33 @@ defmodule ElixirTodoListWeb.TodoLive do
   end
 
   @impl true
+  def handle_event("toggle_complete", %{"id" => id, "task" => task_params}, socket) do
+    # 1. Busca a tarefa correspondente no banco
+    task = Repo.get!(Task, id)
+
+    # 2. Lê o novo estado do checkbox
+    # (graças ao campo oculto, "completed" é sempre "true" ou "false")
+    completed_status = task_params["completed"] == "true"
+
+    # 3. Cria um changeset de ATUALIZAÇÃO partindo da struct vinda do banco
+    changeset = Task.changeset(task, %{completed: completed_status})
+
+    # 4. Atualiza o registro no banco de dados e recarrega a lista para atualizar a UI
+    socket =
+      case Repo.update(changeset) do
+        {:ok, _updated_task} ->
+          assign(socket, tasks: Repo.all(Task))
+
+        {:error, _failed_changeset} ->
+          socket
+          |> assign(tasks: Repo.all(Task))
+          |> put_flash(:error, "Não foi possível atualizar a tarefa.")
+      end
+
+    {:noreply, socket}
+  end
+
+  @impl true
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash}>
@@ -93,9 +120,32 @@ defmodule ElixirTodoListWeb.TodoLive do
               id={"task-#{task.id}"}
               class="flex justify-between items-center p-3 border-b"
             >
-              <span class={if task.completed, do: "line-through text-gray-500", else: "text-gray-900"}>
-                {task.title}
-              </span>
+              <% task_form = Task.changeset(task, %{}) |> to_form(id: "task-#{task.id}") %>
+              <.form
+                for={task_form}
+                id={"task-form-#{task.id}"}
+                phx-change="toggle_complete"
+                phx-value-id={task.id}
+                class="flex-grow"
+              >
+                <div class="flex items-center space-x-4">
+                  <.input
+                    type="checkbox"
+                    field={task_form[:completed]}
+                    class="checkbox checkbox-sm flex-shrink-0"
+                  />
+                  <%!-- Um <label> separado para controle total do estilo --%>
+                  <label
+                    for={task_form[:completed].id}
+                    class={[
+                      "cursor-pointer",
+                      if(task.completed, do: "line-through text-gray-500", else: "text-gray-900")
+                    ]}
+                  >
+                    {task.title}
+                  </label>
+                </div>
+              </.form>
               <%!-- NOVO BOTÃO EXCLUIR --%>
               <.button
                 type="button"
