@@ -42,6 +42,30 @@ defmodule ElixirTodoListWeb.TodoLive do
   end
 
   @impl true
+  def handle_event("delete", %{"id" => id}, socket) do
+    # 1. Busca a tarefa correspondente no banco
+    # (se o id não existir, Repo.get retorna nil)
+    task = Repo.get(Task, id)
+
+    # 2. Remove a tarefa (apenas se ela existir)
+    socket =
+      if task do
+        Repo.delete(task)
+
+        socket
+        |> assign(:tasks, Repo.all(Task))
+        |> put_flash(:info, "Tarefa removida com sucesso!")
+      else
+        socket
+        |> assign(:tasks, Repo.all(Task))
+        |> put_flash(:error, "Tarefa não encontrada.")
+      end
+
+    # 3. Retorna o novo estado
+    {:noreply, socket}
+  end
+
+  @impl true
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash}>
@@ -64,10 +88,24 @@ defmodule ElixirTodoListWeb.TodoLive do
         <%!-- A LISTA DE TAREFAS --%>
         <div class="mt-8">
           <ul id="task-list">
-            <li :for={task <- @tasks} class="flex justify-between items-center p-3 border-b">
+            <li
+              :for={task <- @tasks}
+              id={"task-#{task.id}"}
+              class="flex justify-between items-center p-3 border-b"
+            >
               <span class={if task.completed, do: "line-through text-gray-500", else: "text-gray-900"}>
                 {task.title}
               </span>
+              <%!-- NOVO BOTÃO EXCLUIR --%>
+              <.button
+                type="button"
+                id={"delete-task-#{task.id}"}
+                phx-click="delete"
+                phx-value-id={task.id}
+                class="!p-2 !bg-red-600 hover:!bg-red-700 text-white font-bold rounded-full cursor-pointer"
+              >
+                &times; <%!-- Renderiza um "X" --%>
+              </.button>
             </li>
           </ul>
         </div>
