@@ -96,68 +96,88 @@ defmodule ElixirTodoListWeb.TodoLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash}>
-      <div class="w-full max-w-lg mx-auto mt-12 p-6 bg-white rounded-lg shadow-md">
-        <h1 class="text-3xl font-bold mb-6 text-center text-gray-800">
-          Minha Lista de Tarefas (com DB!)
-        </h1>
+      <div class="card w-full max-w-lg mx-auto mt-12 bg-base-100 border border-base-300 shadow-xl">
+        <div class="card-body p-6 sm:p-8">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <h1 class="text-2xl sm:text-3xl font-bold text-base-content">
+              Minha Lista de Tarefas
+            </h1>
+            <span id="task-counter" class="badge badge-primary badge-soft font-medium shrink-0">
+              {Enum.count(@tasks, & &1.completed)}/{length(@tasks)} concluídas
+            </span>
+          </div>
 
-        <%!-- O formulário agora usa @form --%>
-        <.form for={@form} id="task-form" phx-submit="save_task">
-          <.input
-            field={@form[:title]}
-            type="text"
-            label="Nova Tarefa"
-            placeholder="O que precisa ser feito?"
-          />
-          <.button variant="primary" phx-disable-with="Salvando...">Adicionar Tarefa</.button>
-        </.form>
+          <%!-- O formulário agora usa @form --%>
+          <.form for={@form} id="task-form" phx-submit="save_task" class="space-y-2">
+            <.input
+              field={@form[:title]}
+              type="text"
+              label="Nova Tarefa"
+              placeholder="O que precisa ser feito?"
+            />
+            <.button variant="primary" phx-disable-with="Salvando..." class="btn btn-primary w-full">
+              Adicionar Tarefa
+            </.button>
+          </.form>
 
-        <%!-- A LISTA DE TAREFAS --%>
-        <div class="mt-8">
-          <ul id="task-list">
-            <li
-              :for={task <- @tasks}
-              id={"task-#{task.id}"}
-              class="flex justify-between items-center p-3 border-b"
-            >
-              <% task_form = Task.changeset(task, %{}) |> to_form(id: "task-#{task.id}") %>
-              <.form
-                for={task_form}
-                id={"task-form-#{task.id}"}
-                phx-change="toggle_complete"
-                phx-value-id={task.id}
-                class="flex-grow"
+          <%!-- A LISTA DE TAREFAS --%>
+          <div class="mt-6">
+            <ul id="task-list" class="divide-y divide-base-200">
+              <li
+                :if={@tasks == []}
+                id="empty-tasks"
+                class="py-8 text-center text-base-content/60 italic"
               >
-                <div class="flex items-center space-x-4">
-                  <.input
-                    type="checkbox"
-                    field={task_form[:completed]}
-                    class="checkbox checkbox-sm flex-shrink-0"
-                  />
-                  <%!-- Um <label> separado para controle total do estilo --%>
-                  <label
-                    for={task_form[:completed].id}
-                    class={[
-                      "cursor-pointer",
-                      if(task.completed, do: "line-through text-gray-500", else: "text-gray-900")
-                    ]}
-                  >
-                    {task.title}
-                  </label>
-                </div>
-              </.form>
-              <%!-- NOVO BOTÃO EXCLUIR --%>
-              <.button
-                type="button"
-                id={"delete-task-#{task.id}"}
-                phx-click="delete"
-                phx-value-id={task.id}
-                class="!p-2 !bg-red-600 hover:!bg-red-700 text-white font-bold rounded-full cursor-pointer"
+                Nenhuma tarefa cadastrada ainda. Adicione a primeira acima!
+              </li>
+              <li
+                :for={task <- @tasks}
+                id={"task-#{task.id}"}
+                class="flex justify-between items-center gap-3 py-3 px-2 rounded-lg hover:bg-base-200/60 transition-colors"
               >
-                &times; <%!-- Renderiza um "X" --%>
-              </.button>
-            </li>
-          </ul>
+                <% task_form = Task.changeset(task, %{}) |> to_form(id: "task-#{task.id}") %>
+                <.form
+                  for={task_form}
+                  id={"task-form-#{task.id}"}
+                  phx-change="toggle_complete"
+                  phx-value-id={task.id}
+                  class="flex-grow"
+                >
+                  <div class="flex items-center gap-3 [&_.fieldset]:mb-0">
+                    <.input
+                      type="checkbox"
+                      field={task_form[:completed]}
+                      class="checkbox checkbox-primary checkbox-sm shrink-0"
+                    />
+                    <%!-- Um <label> separado para controle total do estilo --%>
+                    <label
+                      for={task_form[:completed].id}
+                      class={[
+                        "cursor-pointer select-none transition-all",
+                        if(task.completed,
+                          do: "line-through text-base-content/45 italic",
+                          else: "text-base-content font-medium"
+                        )
+                      ]}
+                    >
+                      {task.title}
+                    </label>
+                  </div>
+                </.form>
+                <%!-- BOTÃO EXCLUIR --%>
+                <.button
+                  type="button"
+                  id={"delete-task-#{task.id}"}
+                  phx-click="delete"
+                  phx-value-id={task.id}
+                  aria-label="Excluir tarefa"
+                  class="btn btn-error btn-xs btn-circle text-white font-bold shadow-sm hover:scale-105 transition-transform"
+                >
+                  &times; <%!-- Renderiza um "X" --%>
+                </.button>
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
     </Layouts.app>
