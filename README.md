@@ -1,10 +1,10 @@
 # Todo List — Elixir + Phoenix LiveView
 
-> 🎥 **Vídeo de Apresentação:** [Inserir link do vídeo (YouTube / Google Drive)](#)
+> 🎥 **Vídeo de Apresentação:** [Assistir à apresentação do projeto (YouTube / Google Drive)](#)
 
 **Integrantes da Dupla:**
-- `[Nome Completo do Integrante 1]`
-- `[Nome Completo do Integrante 2]`
+- **Arthur Guimarães**
+- **Pacelle Henrique**
 
 **Tutorial Original:** [Como Criar um App "Todo List" com Elixir e LiveView do Zero](https://lambdageo-edu.github.io/lambdageo-tutorials/elixir/)
 
@@ -12,9 +12,9 @@
 
 ## Descrição
 
-Aplicação web de lista de tarefas (**Todo List**) desenvolvida de forma incremental com arquitetura **full-stack funcional e reativa** utilizando **Elixir** e **Phoenix LiveView**:
+Aplicação web de lista de tarefas (**Todo List**) desenvolvida de forma incremental com arquitetura **full-stack funcional e reativa** utilizando **Elixir**, **Phoenix LiveView**, **Ecto**, **SQLite** e **daisyUI**:
 
-- **Elixir & Phoenix 1.8 + LiveView 1.2:** o estado vive no servidor (BEAM) e a interface reage em tempo real via WebSocket, sem necessidade de frontend JavaScript separado;
+- **Elixir & Phoenix 1.8 + LiveView:** o estado vive no servidor (BEAM) e a interface reage em tempo real via WebSocket, sem necessidade de frontend JavaScript separado;
 - **Ecto + SQLite (`ecto_sqlite3`):** persistência local com schema (`Task`), migrations, validação declarativa via `Ecto.Changeset` e operações CRUD com `Repo`;
 - **Tailwind CSS v4 + daisyUI:** estilização responsiva e componentes de interface (`card`, `badge`, `checkbox`, `btn`, alertas de flash) com tema claro consistente.
 
@@ -34,7 +34,7 @@ Aplicação web de lista de tarefas (**Todo List**) desenvolvida de forma increm
 | --- | --- |
 | **Erlang/OTP** | 26+ |
 | **Elixir** | 1.17+ |
-| **Node.js** | 18+ (opcional/ambiente de desenvolvimento) |
+| **Node.js** | 18+ (opcional) |
 
 ---
 
@@ -71,7 +71,7 @@ Aplicação web de lista de tarefas (**Todo List**) desenvolvida de forma increm
 
 5. **Acesse no navegador:**
 
-   Abra [http://localhost:4000](http://localhost:4000).
+   Abra http://localhost:4000.
 
 ---
 
