@@ -1,6 +1,6 @@
 # Todo List — Elixir + Phoenix LiveView
 
-> 🎥 **Vídeo de Apresentação:** [Assistir à apresentação do projeto (YouTube / Google Drive)](#)
+> 🎥 **Vídeo de Apresentação:** [Assistir à apresentação do projeto (YouTube / Google Drive)](https://youtu.be/X6GTx40sgTo)
 
 **Integrantes da Dupla:**
 - **Arthur Guimarães**
